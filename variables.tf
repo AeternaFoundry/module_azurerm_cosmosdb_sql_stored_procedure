@@ -53,11 +53,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_stored_procedures : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_stored_procedures : (
+        can(regex("^[-a-z0-9]{3,50}$", v.account_name))
+      )
+    ])
+    error_message = "[from validate.CosmosAccountName: must match ^[-a-z0-9]{3,50}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_stored_procedures : (
         length(v.body) > 0
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_stored_procedures : (
+        length(v.container_name) >= 1 && length(v.container_name) <= 255
+      )
+    ])
+    error_message = "must be between 1 and 255 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_stored_procedures : (
+        length(v.database_name) >= 1 && length(v.database_name) <= 255
+      )
+    ])
+    error_message = "must be between 1 and 255 characters"
+  }
 }
 
